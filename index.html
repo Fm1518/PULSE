@@ -198,5 +198,38 @@ const oldDraw = draw;
 draw = () => { oldDraw(); drawWeek(); };
 draw();
 </script>
+  <style>
+section{border-radius:14px;background:#0b1c2ea6}
+[data-tab="I dag"] h1{font-size:34px;line-height:1.15}
+#score{width:180px;height:180px;margin:8px auto;border-radius:50%;display:grid;place-items:center;font-size:64px;
+background:radial-gradient(closest-side,#12283d 84%,transparent 85%),conic-gradient(#fff calc(var(--p,0)*1%),#fff3 0)}
+#why{text-align:center}
+#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+#tiles b{display:block;font-size:24px}
+</style>
+<script>
+{
+  const tiles = document.createElement('div');
+  tiles.id = 'tiles';
+  $('#why').after(tiles);
+  const before = draw;
+  draw = () => {
+    before();
+    const score = Number($('#score').textContent);
+    const t = db.days[iso()] || {};
+    $('#score').style.setProperty('--p', score || 0);
+    $('[data-tab="I dag"] h1').textContent = !score ? 'Legg inn dagens tall.'
+      : score >= 70 ? `Du er godt restituert. Dagsform ${score}.`
+      : score >= 50 ? `Ta det litt med ro. Dagsform ${score}.`
+      : `Prioriter hvile. Dagsform ${score}.`;
+    tiles.innerHTML = [['Søvn, timer', t.sleep], ['Hvilepuls', t.rhr], ['HRV, ms', t.hrv]]
+      .map(([name, v]) => `<div><b>${v || '–'}</b>${name}</div>`).join('');
+  };
+  const photo = new Image();
+  photo.onload = () => $('#bg').innerHTML = '<div style="height:100%;background:url(fjell.jpg) center/cover"></div>';
+  photo.src = 'fjell.jpg';
+  draw();
+}
+</script>
 </body>
 </html>
