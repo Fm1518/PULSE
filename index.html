@@ -165,5 +165,38 @@ document.querySelectorAll('[data-tab]').forEach((tab, i) => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
 draw();
 </script>
+  <script>
+const weekBox = document.createElement('section');
+$('#tips').parentElement.after(weekBox);
+
+function drawWeek() {
+  const days = [...Array(7)].map((_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - 6 + i);
+    return d;
+  });
+  const key = d => d.toLocaleDateString('sv');
+  const sum = (items, d) => items.filter(x => x.day === key(d)).reduce((a, x) => a + num(x.value), 0);
+  const charts = [
+    ['Søvn (timer)', d => db.days[key(d)]?.sleep || 0],
+    ['Trening (minutter)', d => sum(db.workouts, d)],
+    ['Spist (kcal)', d => sum(db.meals, d)]
+  ];
+  weekBox.innerHTML = '<h2>Siste 7 dager</h2>' + charts.map(([title, get]) => {
+    const values = days.map(get);
+    const max = Math.max(...values, 1);
+    return `<p>${title}</p><div style="display:flex;gap:6px;align-items:flex-end">` +
+      values.map((v, i) => `<div style="flex:1;text-align:center;font-size:12px">
+        <div>${v || '–'}</div>
+        <div style="height:${v / max * 70}px;background:#fff;border-radius:4px"></div>
+        <div>${days[i].toLocaleDateString('nb', {weekday: 'short'})}</div>
+      </div>`).join('') + '</div>';
+  }).join('');
+}
+
+const oldDraw = draw;
+draw = () => { oldDraw(); drawWeek(); };
+draw();
+</script>
 </body>
 </html>
